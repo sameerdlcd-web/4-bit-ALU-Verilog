@@ -15,45 +15,71 @@ The ALU supports five operations selected by `sel`:
 | `100` | Bitwise XOR | `A ^ B` |
 | Other | Default | `4'b0000` |
 
-The arithmetic blocks are built hierarchically: `fa` (1-bit full adder), `four_bit` (4-bit ripple-carry adder), `sub` (1-bit full subtractor), and `four_bit_sub` (4-bit ripple-borrow subtractor). The `alu` module selects the operation. The subtractor borrow-in is tied low, so subtraction is `A - B`.
+The arithmetic blocks are built hierarchically:
+- `fa`: 1-bit full adder
+- `four_bit`: 4-bit ripple-carry adder
+- `sub`: 1-bit full subtractor
+- `four_bit_sub`: 4-bit ripple-borrow subtractor
+- `alu`: operation selection and result output
+
+The subtractor's borrow-in is tied to `1'b0` in the ALU, so the selected subtraction operation is `A - B`.
 
 ## Repository layout
 
 ```text
 4-bit-ALU-Verilog/
-├── rtl/                 # Synthesizable Verilog modules
-├── testbench/           # SystemVerilog testbench
-├── docs/simulation/     # Simulation evidence
-├── docs/synthesis/      # Schematic and synthesis reports
+├── rtl/
+│   ├── fa.v
+│   ├── four_bit.v
+│   ├── sub.v
+│   ├── four_bit_sub.v
+│   └── alu.v
+├── testbench/
+│   └── alu_tb.sv
+├── docs/
+│   ├── simulation/
+│   └── synthesis/
+│       ├── synthesis_summary.md
+│       └── schematic_notes.md
 ├── .gitignore
 └── README.md
 ```
 
 ## Simulation
 
-`testbench/alu_tb.sv` is a directed monitor-based testbench. It instantiates the ALU as `uut`, applies one vector for each implemented operation, and prints signal changes with `$monitor`. It does not yet perform automatic PASS/FAIL checking or exhaustive input testing.
+The directed SystemVerilog testbench is `testbench/alu_tb.sv`. It instantiates the ALU as `uut`, applies one vector for each implemented operation, and prints signal changes with `$monitor`.
 
-In Vivado, add all files under `rtl/` as Design Sources, add `testbench/alu_tb.sv` as a Simulation Source, set `alu_tb` as the simulation top, and run Behavioral Simulation.
+To simulate in Vivado:
+1. Add all files under `rtl/` as **Design Sources**.
+2. Add `testbench/alu_tb.sv` as a **Simulation Source**.
+3. Set `alu_tb` as the simulation top.
+4. Run **Run Behavioral Simulation**.
+
+The current testbench is a directed waveform/monitor testbench; it does not yet perform automatic PASS/FAIL checking or exhaustive input testing.
 
 ## Synthesis results
 
-The supplied Vivado utilization view reports 10 Slice LUTs and 16 Bonded IOBs. The synthesized schematic view reports 27 cells, 16 I/O ports, and 39 nets. The target device shown is `xc7vx485tffg1157-1` (Virtex-7 family).
+The supplied Vivado utilization view reports:
+- **Slice LUTs:** 10
+- **Bonded IOBs:** 16
 
-### Synthesized schematic
+The synthesized schematic view reports 27 cells, 16 I/O ports, and 39 nets.
 
-![Vivado synthesized schematic](docs/synthesis/synthesized_schematic.webp)
+**Target device shown in Vivado:** `xc7vx485tffg1157-1` (Virtex-7 family).
 
-### Utilization report
+Detailed notes transcribed from the supplied Vivado screenshots:
+- [Synthesis and utilization summary](docs/synthesis/synthesis_summary.md)
+- [Synthesized schematic notes](docs/synthesis/schematic_notes.md)
 
-![Vivado utilization report](docs/synthesis/utilization_report.webp)
+The original screenshots were reviewed during this conversation but are not embedded in this GitHub update. The report values and interpretation have been documented in Markdown.
 
-### Timing summary
+## Simulation evidence
 
-![Vivado timing summary](docs/synthesis/timing_summary.webp)
+The testbench source is included. A waveform screenshot was not included in this repository update; add one under `docs/simulation/` after capturing it in Vivado.
 
 ## Timing report caveat
 
-The supplied timing summary explicitly states that there are **no user-specified timing constraints**. Although it shows zero failing endpoints, that is not evidence that the design meets a target clock frequency. No maximum operating frequency or timing-closure claim is made. Meaningful timing assessment requires appropriate constraints and timing-path analysis.
+The supplied timing summary explicitly states that there are **no user-specified timing constraints**. It shows zero failing endpoints, but this is not evidence that the design meets a target clock frequency. No maximum operating frequency or timing-closure claim is made here. A meaningful timing assessment requires appropriate constraints and timing path analysis.
 
 ## Tools
 
@@ -69,4 +95,6 @@ The supplied timing summary explicitly states that there are **no user-specified
 - Add shift and rotate operations.
 - Run constrained timing analysis and compare alternative RTL implementations.
 
-This repository documents the current five-operation ALU implementation and supplied synthesis evidence. Future improvements are listed separately and are not claimed as implemented.
+## Note
+
+This repository documents the current five-operation ALU implementation and the synthesis evidence supplied with the project. Future improvements are listed separately and are not claimed as implemented.
